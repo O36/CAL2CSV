@@ -3,7 +3,7 @@ import os.path
 from icalendar import Calendar
 import calendar
 import csv
-import glob
+from tempfile import TemporaryDirectory
 from datetime import datetime, timedelta, date
 from dateutil.rrule import rrulestr
 from pyexcel.cookbook import merge_all_to_a_book
@@ -262,11 +262,13 @@ def open_cal():
         print("Please enter a valid ics-file.")
         exit(0)
 
-def csv_write(icsfile):
+def csv_write(directory):
+    paths = []
     try:
         for year, year_events in weeks:
-            csvfile = f"year_{year}.csv"
-            with open(csvfile, 'w') as myfile:
+            csvfile = os.path.join(directory, f"year_{year}.csv")
+            paths.append(csvfile)
+            with open(csvfile, 'w', newline='', encoding='utf-8') as myfile:
                 wr = csv.writer(myfile, quoting=csv.QUOTE_ALL)
                 wr.writerow(headers)
                 for week_num, event in year_events:
@@ -275,6 +277,7 @@ def csv_write(icsfile):
                     end_formatted = event.end.strftime('%Y-%m-%d %H:%M') if isinstance(event.end, datetime) else str(event.end)
                     values = (week_num, event.summary, start_formatted, end_formatted, event.hours, event.location, event.description)
                     wr.writerow(values)
+        return paths
     except IOError:
         print("Could not open file! Please close Excel!")
         exit(0)
@@ -313,12 +316,7 @@ if verbose:
 for year, year_events in weeks:
     if verbose:
         print(f"Year {year}: {len(year_events)} events")
-csv_write(filename)
-
-merge_all_to_a_book(sorted(glob.glob("./*.csv")), filename_noext+".xlsx")
+with TemporaryDirectory() as directory:
+    paths = csv_write(directory)
+    merge_all_to_a_book(paths, filename_noext+".xlsx")
 print("Done, your file: "+filename_noext+".xlsx")
-
-count = 0
-for year, year_events in weeks:
-    csvfile = f"year_{year}.csv"
-    os.remove(csvfile)
