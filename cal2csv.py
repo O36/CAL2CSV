@@ -213,14 +213,7 @@ def open_cal():
                         event.location = location
 
                         # Calculate duration per event
-                        event.hours = event.end - event.start
-                        if isinstance(event.start, date) and not isinstance(event.start, datetime):
-                            event.hours = event.hours.days * 24
-                        else:
-                            secs = event.hours.seconds
-                            minutes = ((secs/60)%60)/60.0
-                            hours = secs/3600
-                            event.hours = hours + minutes
+                        event.hours = (event.end - event.start).total_seconds() / 3600
 
                         events.append(event)
                 else:
@@ -240,14 +233,7 @@ def open_cal():
                         if verbose:
                             print(f" Start: {event.start}, End: {event.end}")
 
-                    event.hours = event.end - event.start
-                    if isinstance(event.start, date) and not isinstance(event.start, datetime):
-                        event.hours = event.hours.days * 24
-                    else:
-                        secs = event.hours.seconds
-                        minutes = ((secs/60)%60)/60.0
-                        hours = secs/3600
-                        event.hours = hours + minutes
+                    event.hours = (event.end - event.start).total_seconds() / 3600
                     events.append(event)
 
             f.close()
